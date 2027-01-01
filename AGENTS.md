@@ -5,6 +5,7 @@ This is an API-only web application written using the Phoenix web framework. The
 - Reusable Phoenix API template for multi-tenant identity, authentication, and authorization. It contains auth and tenancy primitives, not product logic
 - This template must remain usable as a standalone repo. Do not rely on sibling repos, workspace-level skills, or cross-repo local documentation for required setup or usage guidance
 - Elixir 1.19.5 + OTP 28.3.3 are pinned in `.tool-versions`
+- Branches, pull requests and commit messages: `CONTRIBUTING.md`. `main` is the only long-lived branch
 - Commit workflow: `.claude/instructions/commit_workflow.md`
 - Dependabot PR merging: `.claude/instructions/dependabot_workflow.md`
 - CI/CD setup: `.claude/instructions/ci_cd.md`
@@ -24,7 +25,7 @@ This is an API-only web application written using the Phoenix web framework. The
 - Test suite: `source /usr/local/opt/asdf/libexec/asdf.sh && mix test`
 - Single test file: `source /usr/local/opt/asdf/libexec/asdf.sh && mix test test/elixir_api_core/auth/tokens_test.exs`
 - Pre-commit: `source /usr/local/opt/asdf/libexec/asdf.sh && mix precommit`
-- Local Postgres: `docker-compose up -d`
+- Local Postgres: `docker-compose up -d` (set `DATABASE_PORT` if 5432 is in use; the dev server and tests read it too)
 
 ## Current Status
 

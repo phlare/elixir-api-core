@@ -8,37 +8,31 @@ updates:
   - package-ecosystem: "mix"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
     allow:
       - dependency-type: "direct"
     commit-message:
       prefix: "deps"
-      include: "scope"
     labels:
       - "dependencies"
     open-pull-requests-limit: 10
     groups:
-      patches:
-        update-types:
-          - "patch"
-      minors:
+      minor-and-patch:
         update-types:
           - "minor"
+          - "patch"
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
     commit-message:
       prefix: "ci"
-      include: "scope"
     labels:
       - "ci"
     open-pull-requests-limit: 10
     groups:
-      patches:
-        update-types:
-          - "patch"
-      minors:
+      minor-and-patch:
         update-types:
           - "minor"
+          - "patch"

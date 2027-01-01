@@ -2,10 +2,12 @@
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every PR and on push to `main`. Two jobs:
+`.github/workflows/ci.yml` runs on pull requests only. A new push cancels the older run for the same PR. Merging to `main` does not repeat it, which saves Actions minutes.
 
-- **`test`** — spins up Postgres 16 as a service container, installs Elixir 1.19.5 / OTP 28.3.3 via `erlef/setup-beam@v1` (strict version match), `mix deps.get`, `mix format --check-formatted`, `mix test`.
-- **`openapi`** — `stoplightio/spectral-action` lints `priv/openapi/*.yaml`. On PRs, `oasdiff/oasdiff-action/breaking` compares the PR's spec against the base branch (skipped when the base branch has no spec yet).
+- **`test`**: starts Postgres 16, installs the Elixir and OTP versions set in the workflow, then runs `mix hex.audit`, `mix deps.audit`, the formatting check and `mix test`.
+- **`openapi`**: lints `priv/openapi/*.yaml` and checks the PR's spec for breaking changes against its base branch.
+
+Dialyzer runs in `mix precommit`, not in CI.
 
 ## CD
 
@@ -13,16 +15,16 @@ No deploy job. This is a template — downstream product repos wire up their own
 
 ## When forking this template into a product service
 
-Append a `deploy` job to `ci.yml` gated on `needs: [test]` and a push-to-a-specific-branch condition. Typical shape for a Fly-hosted service:
+Deploy by hand, or add a `deploy` job to `ci.yml`. Automatic deploys need a `push` trigger for `main`, because CI runs on pull requests only. Gate the job on `needs: [test]`. With that trigger, set the `concurrency` group to `ci-${{ github.event.pull_request.number || github.sha }}` so each merge keeps its own group. Typical shape for a Fly-hosted service:
 
 ```yaml
 deploy:
   needs: [test]
-  if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+  if: github.event_name == 'push' && github.ref == 'refs/heads/main'
   runs-on: ubuntu-latest
   concurrency: deploy-group
   steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
     - uses: superfly/flyctl-actions/setup-flyctl@master
     - run: flyctl deploy --remote-only
       env:
