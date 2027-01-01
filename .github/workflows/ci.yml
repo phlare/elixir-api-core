@@ -1,9 +1,14 @@
 name: CI
 
 on:
-  push:
-    branches: ["main"]
   pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -24,7 +29,7 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Setup Elixir and Erlang
         uses: erlef/setup-beam@v1
@@ -36,6 +41,9 @@ jobs:
       - name: Install dependencies
         run: mix deps.get
 
+      - name: Audit dependencies
+        run: mix hex.audit && mix deps.audit
+
       - name: Check formatting
         run: mix format --check-formatted
 
@@ -46,13 +54,17 @@ jobs:
 
   openapi:
     runs-on: ubuntu-latest
+    # The lint action reports its findings as a check run.
+    permissions:
+      contents: read
+      checks: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Lint OpenAPI spec
-        uses: stoplightio/spectral-action@latest
+        uses: stoplightio/spectral-action@6416fd018ae38e60136775066eb3e98172143141 # v0.8.13
         with:
           file_glob: "priv/openapi/*.yaml"
 
@@ -70,7 +82,7 @@ jobs:
 
       - name: Check for breaking changes
         if: github.event_name == 'pull_request' && steps.base-spec.outputs.exists == 'true'
-        uses: oasdiff/oasdiff-action/breaking@main
+        uses: oasdiff/oasdiff-action/breaking@b9325c9e0a27ab65b0da3b766522cedec6be81dc # v0.1.18
         with:
           base: base-openapi.yaml
           revision: priv/openapi/v1.yaml

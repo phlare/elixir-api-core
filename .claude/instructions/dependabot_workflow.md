@@ -1,21 +1,10 @@
-# Dependabot PR Workflow
+# Dependabot workflow
 
-When merging dependabot PRs, follow this sequence for each PR:
+Dependabot checks weekly and opens PRs against `main`. Minor and patch updates arrive in one PR for Elixir packages and one for GitHub Actions. Major versions get their own PRs.
 
-1. Check out the PR branch
-2. Run `mix deps.get` to regenerate `mix.lock`
-3. Run `mix precommit`
-4. Commit updated lockfile and push
-5. Wait for CI to pass, then merge with `--merge` (never squash)
+1. Merge the grouped PR first once CI is green. Use squash merge.
+2. Read the release notes before merging a major version.
+3. If a PR conflicts after another merge, comment `@dependabot rebase` and wait for CI to pass again.
 
-After all PRs for a repo are merged:
-
-6. Switch back to main/develop and pull
-7. Run `git fetch --prune` to clean up stale remote-tracking branches
-8. Delete local dependabot branches: `git branch | grep dependabot | xargs git branch -D`
-9. Verify no stale refs remain: `git branch -r | grep dependabot`
-
-Notes:
-- GitHub auto-deletes merged branches but there can be a short delay — if a remote ref survives the first prune, try again after a few seconds.
-- Some repos may not label dependabot PRs with "dependencies" — always list all PRs, not just labeled ones.
-- If a PR has merge conflicts after earlier merges, merge develop/main into the PR branch, then run `mix deps.get` again.
+- **Security alerts do not cover the Elixir packages.** GitHub does not read them from this repository. `mix hex.audit` and `mix deps.audit` in CI cover them, and CI only runs on PRs, so also run both by hand if there has been no PR for a while.
+- **Dependabot pauses after about 90 days without activity on its PRs.** To wake it, open Insights → Dependency graph → Dependabot, choose **Recent update jobs**, then **Check for updates**.

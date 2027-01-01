@@ -30,6 +30,8 @@ mix phx.server
 
 The API is available at `http://localhost:4000`.
 
+If port 5432 is already in use, set `DATABASE_PORT` to a free port. Docker Compose, the dev server and the tests all read it, so run `export DATABASE_PORT=5434` first.
+
 ## Running Tests
 
 ```bash
@@ -103,6 +105,8 @@ This is one of three reusable service templates. They share API conventions and 
 | [**web-app-core**](https://github.com/phlare/web-app-core) | Frontend SPA | TypeScript, React, Vite, Tailwind |
 
 Product apps are created *from* these templates and then diverge freely with domain logic. They're designed to work together — a frontend built from web-app-core calls a backend API built from elixir-api-core, while edge services built from node-edge-core handle integrations.
+
+This repo is intended to work as a standalone starting point. It does not require the companion templates to exist locally in the same directory. If you want to pair it with the related frontend or edge templates, use the GitHub repos above rather than assuming a shared workspace layout.
 
 ## Project Status
 
