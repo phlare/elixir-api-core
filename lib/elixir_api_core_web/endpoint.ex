@@ -41,6 +41,7 @@ defmodule ElixirApiCoreWeb.Endpoint do
     parsers: [:urlencoded, :multipart, :json],
     pass: ["*/*"],
     length: 1_000_000,
+    file_length: 1_000_000,
     json_decoder: Phoenix.json_library()
 
   plug Plug.MethodOverride
