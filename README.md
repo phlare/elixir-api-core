@@ -30,6 +30,8 @@ mix phx.server
 
 The API is available at `http://localhost:4000`.
 
+If port 5432 is already in use, set `DATABASE_PORT` to a free port. Docker Compose, the dev server and the tests all read it, so run `export DATABASE_PORT=5434` first.
+
 ## Running Tests
 
 ```bash
