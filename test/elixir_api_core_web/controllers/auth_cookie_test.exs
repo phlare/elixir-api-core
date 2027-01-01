@@ -1,5 +1,6 @@
 defmodule ElixirApiCoreWeb.AuthCookieTest do
-  use ElixirApiCoreWeb.ConnCase, async: true
+  # Not async: turning the cookie off changes the config every other test reads.
+  use ElixirApiCoreWeb.ConnCase, async: false
 
   @cookie_name "_refresh_token"
 
